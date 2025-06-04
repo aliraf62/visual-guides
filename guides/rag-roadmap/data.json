@@ -2,34 +2,34 @@
   "title": "🤖 RAG Chatbot Development Roadmap",
   "steps": [
     {
-      "emoji":"📚",
-      "short":"Data Collection",
-      "long":"Gather PDFs, web pages & knowledge-base articles. Convert to plain text or Markdown and remove boiler-plate. Quality in ➜ answers out."
+      "emoji": "📚",
+      "short": "Data Collection",
+      "long": "Gather PDFs, knowledge-base pages and tickets. Convert to Markdown; strip boilerplate. Quality in ➜ quality out."
     },
     {
-      "emoji":"🔗",
-      "short":"Chunk & Embed",
-      "long":"Split docs into 500-token chunks with overlap; generate embeddings via OpenAI `text-embedding-3-small` and store vectors locally."
+      "emoji": "🔗",
+      "short": "Chunk & Embed",
+      "long": "Split text into ~500-token chunks with 30-token overlap. Generate embeddings via `text-embedding-3-small`."
     },
     {
-      "emoji":"🗄️",
-      "short":"Vector Store",
-      "long":"Choose FAISS / PGVector. Add metadata (source, tags) for filtered search. Run a quick k-NN sanity check to verify nearest neighbours."
+      "emoji": "🗄️",
+      "short": "Vector Store",
+      "long": "Choose FAISS or PGVector. Attach metadata (source, tags) for filtered search. Run a quick k-NN sanity check to verify nearest neighbours."
     },
     {
-      "emoji":"🔍",
-      "short":"Retrieval Logic",
-      "long":"Implement hybrid dense+keyword search, re-rank top-k with cosine score, inject citations into the context window."
+      "emoji": "🔍",
+      "short": "Retrieval Logic",
+      "long": "Hybrid dense+keyword search, top-k re-rank, add citation links. Test with adversarial queries."
     },
     {
-      "emoji":"🤖",
-      "short":"LLM Prompt & Guard-rails",
-      "long":"Craft system + user prompts, ensure cite-source policy, add regex filters for PII. Test with adversarial queries."
+      "emoji": "🤖",
+      "short": "LLM Prompt",
+      "long": "System + user prompts, guard-rails, PII scrubber. Auto-eval with Ragas before go-live."
     },
     {
-      "emoji":"🌐",
-      "short":"Deploy & Monitor",
-      "long":"Wrap as FastAPI endpoint, add logging & latency metrics, ship to Azure Container Apps, and set up nightly eval with Ragas."
+      "emoji": "🌐",
+      "short": "Deploy & Monitor",
+      "long": "Wrap in FastAPI, ship to Azure Container Apps, stream logs to Grafana; nightly regression runs."
     }
   ]
 }

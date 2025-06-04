@@ -1,45 +1,227 @@
-/* ─── Global theming ───────────────────────────────────────────── */
+/* ───────────────────────────────────────────────────────────
+   Global theme
+   ───────────────────────────────────────────────────────── */
 :root{
-  --bg1:#FFD93D;
-  --bg2:#1E1E2E;
-  --road:#FFFFFF33;
-  --c-step1:#00B4D8; --c-step2:#2EC4B6; --c-step3:#90BE6D;
-  --c-step4:#F9C74F; --c-step5:#F8961E; --c-step6:#F3722C;
+  /* colours */
+  --yellow:#FFD93D;
+  --bg-dark:#1E1E2E;
+  --spine:#FFFFFF33;
+  --step1:#00B4D8;
+  --step2:#2EC4B6;
+  --step3:#90BE6D;
+  --step4:#F9C74F;
+  --step5:#F8961E;
+  --step6:#F3722C;
+  --sidebar-active:#2EC4B6;
+
+  /* fonts */
   font-family:"Poppins",ui-sans-serif,system-ui,sans-serif;
+  font-size:16px;
 }
 
-/* ─── Layout shell ─────────────────────────────────────────────── */
-body{margin:0;background:var(--bg2);display:flex;justify-content:center;align-items:center;min-height:100vh;}
-#app{width:900px;height:700px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 25px 40px rgba(0,0,0,.25);position:relative;}
-header{background:var(--bg1);padding:24px;text-align:center;font-size:2rem;font-weight:700;letter-spacing:.5px;}
+/* ───────────────────────────────────────────────────────────
+   Page shell
+   ───────────────────────────────────────────────────────── */
+body{
+  margin:0;
+  background:var(--bg-dark);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
 
-/* ─── Road spine ───────────────────────────────────────────────── */
-.road{position:absolute;left:calc(50% - 5px);top:120px;width:10px;height:510px;background:var(--road);border-radius:5px;}
+#app{
+  position:relative;
+  width:900px;
+  height:700px;
+  background:#fff;
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 25px 40px rgba(0,0,0,.25);
+}
 
-/* ─── Step boxes ──────────────────────────────────────────────── */
-.step{position:absolute;display:flex;align-items:center;gap:10px;padding:14px 16px;width:260px;border-radius:16px;color:#fff;font-weight:600;opacity:0;transform:scale(.6);transition:all .6s cubic-bezier(.25,.8,.25,1);}
-.step.active{opacity:1;transform:scale(1);}
-.step i{font-size:1.4rem}
+header{
+  background:var(--yellow);
+  padding:24px;
+  text-align:center;
+  font-size:2rem;
+  font-weight:700;
+  letter-spacing:.5px;
+}
 
-/* ─── Typewriter panel ────────────────────────────────────────── */
-.panel{position:absolute;top:110px;right:calc(50% - 410px);width:340px;height:480px;background:#fafafa;border-radius:16px;padding:20px;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.15);}
-.panel h3{margin-top:0;font-size:1.2rem}
-#typebox{font-size:.95rem;line-height:1.45rem;white-space:pre-wrap}
+/* ───────────────────────────────────────────────────────────
+   Sidebar 
+   ───────────────────────────────────────────────────────── */
+.sidebar{
+  position:absolute;
+  top:120px;
+  left:20px;
+  width:190px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
 
-/* ─── Control buttons ─────────────────────────────────────────── */
-.controls{position:absolute;bottom:35px;right:calc(50% - 390px);display:flex;gap:14px;}
-button.nav{background:#333;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-weight:600;cursor:pointer;transition:background .2s;}
-button.nav:disabled{opacity:.4;cursor:default;}
-button.nav:hover:not(:disabled){background:#000}
+.sidebar-step{
+  background:#ececec;
+  padding:6px 10px;
+  border-radius:8px;
+  font-weight:600;
+  font-size:.9rem;
+  transition:background .25s,color .25s;
+}
 
-/* ─── Progress bar ────────────────────────────────────────────── */
-.progress{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:340px;height:10px;background:#ddd;border-radius:5px;overflow:hidden;}
-.progress>div{height:100%;width:0;background:linear-gradient(90deg,#00B4D8,#F3722C);transition:width .4s;}
-.counter{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);font-weight:700;font-size:1rem;color:#444}
+.sidebar-step.active{
+  background:var(--sidebar-active);
+  color:#fff;
+}
 
-/* ─── Pulse anim when active ──────────────────────────────────── */
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.step.showpulse{animation:pulse 2s infinite}
+/* ───────────────────────────────────────────────────────────
+   Central spine + emoji boxes
+   ───────────────────────────────────────────────────────── */
+.road{
+  position:absolute;
+  left:calc(50% - 5px + 90px);          /* shifted for sidebar */
+  top:120px;
+  width:10px;
+  height:510px;
+  background:var(--spine);
+  border-radius:5px;
+}
 
-/* ─── Connector arrows ───────────────────────────────────────── */
-.arrow{position:absolute;width:20px;height:20px;border:5px solid var(--road);border-top:none;border-left:none;opacity:0;transform:rotate(45deg);transition:opacity .4s;}
+.step{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:250px;
+  padding:14px 16px;
+  border-radius:16px;
+  color:#fff;
+  font-weight:600;
+  opacity:0;                 /* invisible except active */
+  transform:scale(.6);
+  transition:all .6s cubic-bezier(.25,.8,.25,1);
+}
+
+.step.active{
+  opacity:1;
+  transform:scale(1);
+}
+
+.step.showpulse{             /* pulse on current */
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  50%  {transform:scale(1.05)}
+}
+
+.step i{
+  font-size:1.4rem;
+}
+
+/* connector arrows */
+.arrow{
+  position:absolute;
+  width:20px;
+  height:20px;
+  border:5px solid var(--spine);
+  border-left:none;
+  border-top:none;
+  transform:rotate(45deg);
+  opacity:0;
+  transition:opacity .4s;
+}
+
+/* ───────────────────────────────────────────────────────────
+   Typewriter panel
+   ───────────────────────────────────────────────────────── */
+.panel{
+  position:absolute;
+  top:110px;
+  right:calc(50% - 440px);   /* wider panel */
+  width:440px;
+  height:480px;
+  background:#fafafa;
+  border-radius:16px;
+  padding:22px 26px;
+  overflow:hidden;
+  box-shadow:0 6px 14px rgba(0,0,0,.15);
+}
+
+.panel h3{
+  margin:0 0 10px 0;
+  font-size:1.2rem;
+}
+
+#typebox{
+  font-size:.98rem;
+  line-height:1.5rem;
+  white-space:pre-wrap;
+}
+
+/* ───────────────────────────────────────────────────────────
+   Controls
+   ───────────────────────────────────────────────────────── */
+.controls{
+  position:absolute;
+  bottom:35px;
+  right:calc(50% - 410px);   /* align under panel */
+  display:flex;
+  gap:14px;
+}
+
+button.nav{
+  background:#333;
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  padding:8px 18px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .2s;
+}
+
+button.nav:disabled{
+  opacity:.4;
+  cursor:default;
+}
+
+button.nav:hover:not(:disabled){
+  background:#000;
+}
+
+/* ───────────────────────────────────────────────────────────
+   Progress bar & counter
+   ───────────────────────────────────────────────────────── */
+.progress{
+  position:absolute;
+  bottom:30px;
+  left:50%;
+  transform:translateX(-50%);
+  width:340px;
+  height:10px;
+  background:#ddd;
+  border-radius:5px;
+  overflow:hidden;
+}
+
+.progress>div{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#00B4D8,#F3722C);
+  transition:width .4s;
+}
+
+.counter{
+  position:absolute;
+  bottom:50px;
+  left:50%;
+  transform:translateX(-50%);
+  font-weight:700;
+  font-size:1rem;
+  color:#444;
+}
