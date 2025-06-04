@@ -1,0 +1,11 @@
+{
+  "title": "🤖 RAG Chatbot Development Roadmap",
+  "steps": [
+    {"emoji":"📚","short":"Data Collection","sub":"Gather & clean sources"},
+    {"emoji":"🔗","short":"Chunk & Embed","sub":"Split docs, create vectors"},
+    {"emoji":"🗄️","short":"Vector Store","sub":"FAISS/PGVector setup"},
+    {"emoji":"🔍","short":"Retrieval Logic","sub":"Hybrid search & filters"},
+    {"emoji":"🤖","short":"LLM Prompt","sub":"Guard rails & template"},
+    {"emoji":"🌐","short":"Deploy & Monitor","sub":"API + logging"}
+  ]
+}
