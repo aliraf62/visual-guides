@@ -1,78 +1,99 @@
-async function loadRoadmap(json){
-  const cfg = await fetch(json).then(r=>r.json());
-  const app = document.getElementById('app'); app.innerHTML='';
+function h(tag, attrs = {}, children = []) {
+  const element = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+  // append treats strings from guide JSON as text, never markup.
+  element.append(...[children].flat());
+  return element;
+}
 
-  /* === frame === */
-  app.append(
-    h('header',{},cfg.title),
-    h('div',{class:'sidebar',id:'sb'}),
-    h('div',{class:'road'}),
-    h('div',{class:'panel'},[
-      h('h3',{id:'pTitle'}),
-      h('div',{id:'typebox'})
+let typingTimer;
+function typeWriter(element, text) {
+  clearTimeout(typingTimer);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    element.textContent = text;
+    return;
+  }
+  const letters = Array.from(text);
+  element.textContent = '';
+  let cursor = 0;
+  function write() {
+    if (cursor >= letters.length) return;
+    element.append(letters[cursor++]);
+    typingTimer = setTimeout(write, 25);
+  }
+  write();
+}
+
+let currentGuide;
+async function loadRoadmap(json) {
+  const app = document.getElementById('app');
+  currentGuide?.abort();
+  clearTimeout(typingTimer);
+  currentGuide = new AbortController();
+  const { signal } = currentGuide;
+  let cfg;
+  try {
+    const response = await fetch(json, { signal });
+    if (!response.ok) throw new Error('Guide unavailable');
+    cfg = await response.json();
+    if (!Array.isArray(cfg.steps) || !cfg.steps.length ||
+        !cfg.steps.every(step => typeof step.short === 'string' && typeof step.long === 'string')) {
+      throw new Error('Invalid guide');
+    }
+  } catch {
+    if (!signal.aborted) app.replaceChildren(h('p', { role: 'alert' }, 'Unable to load this guide. Please try again.'));
+    return;
+  }
+  if (signal.aborted) return;
+
+  const headings = cfg.steps.map((step, index) => {
+    const button = h('button', { class: 'sidebar-step' }, [
+      h('span', { 'aria-hidden': 'true' }, step.emoji || String(index + 1)), step.short,
+    ]);
+    button.onclick = () => render(index);
+    return button;
+  });
+  const title = h('h2', { id: 'pTitle', 'aria-live': 'polite' });
+  const text = h('div', { id: 'typebox' });
+  const bar = h('div', { id: 'bar' });
+  const number = h('span', { id: 'num' });
+  const prev = h('button', { class: 'nav', id: 'prev' }, 'Prev');
+  const next = h('button', { class: 'nav', id: 'next' }, 'Next');
+  const restart = h('button', { class: 'nav', id: 'restart' }, 'Restart');
+  app.replaceChildren(
+    h('header', {}, cfg.title),
+    h('nav', { class: 'sidebar', 'aria-label': 'Guide steps' }, headings),
+    h('section', { class: 'panel', 'aria-labelledby': 'pTitle' }, [title, text]),
+    h('div', { class: 'controls' }, [
+      h('div', { class: 'counter' }, ['Step ', number, ' / ', cfg.steps.length]),
+      h('div', { class: 'progress', 'aria-hidden': 'true' }, bar),
+      prev, next, restart,
     ]),
-    h('div',{class:'controls'},[
-      h('button',{class:'nav',id:'prev',disabled:true},'Prev'),
-      h('button',{class:'nav',id:'next'},'Next')
-    ]),
-    h('div',{class:'progress'}, h('div',{id:'bar'})),
-    h('div',{class:'counter'},['Step ',h('span',{id:'num'}),' / ',cfg.steps.length])
   );
 
-  /* === sidebar + arrows + invisible road-boxes (keep for animation) === */
-  const sb = document.getElementById('sb');
-  cfg.steps.forEach((s,idx)=>{
-    const n = idx+1;
-
-    /* sidebar item */
-    sb.append(
-      h('div',{id:`side${n}`,class:'sidebar-step'},`${n}. ${s.short}`)
-    );
-
-    /* hidden “road” boxes only for arrow alignment / pulse */
-    const side = n%2 ? 'left:260px' : 'left:610px';
-    const top  = 120 + idx*90;
-    app.append(
-      h('div',{id:`s${n}`,class:'step',style:`top:${top}px;${side};background:var(--c-step${n})`},
-        [h('i',{},s.emoji)])
-    );
-    if(n<cfg.steps.length)
-      app.append(h('div',{id:`a${n}`,class:'arrow',style:`top:${top+60}px;left:calc(50% + 85px)`}));
-  });
-
-  /* === state / render === */
-  let cur=1,total=cfg.steps.length;
-  const bar=document.getElementById('bar'),
-        num=document.getElementById('num'),
-        pTitle=document.getElementById('pTitle'),
-        typebox=document.getElementById('typebox'),
-        steps=[...app.querySelectorAll('.step')],
-        arrows=[...app.querySelectorAll('.arrow')],
-        sideItems=[...sb.querySelectorAll('.sidebar-step')],
-        nextBtn=document.getElementById('next'),
-        prevBtn=document.getElementById('prev');
-
-  function render(){
-    steps.forEach((el,i)=>{
-      el.style.opacity = i+1===cur ? 1 : 0;          // keep pulse only for current
-      el.classList.toggle('showpulse',i+1===cur);
-      arrows[i]?.style && (arrows[i].style.opacity = i+1<cur ? 1:0);
+  let current = 0;
+  function render(index) {
+    if (index < 0 || index >= cfg.steps.length) return;
+    current = index;
+    headings.forEach((item, i) => {
+      if (i === index) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
     });
-    sideItems.forEach((el,i)=>el.classList.toggle('active',i+1===cur));
-
-    bar.style.width=(cur/total*100)+'%';
-    num.textContent=cur;
-    prevBtn.disabled = cur===1; nextBtn.disabled = cur===total;
-
-    pTitle.textContent = cfg.steps[cur-1].short;
-    typeWriter(typebox,cfg.steps[cur-1].long);
+    number.textContent = index + 1;
+    bar.style.width = (index + 1) / cfg.steps.length * 100 + '%';
+    prev.disabled = index === 0;
+    next.disabled = index === cfg.steps.length - 1;
+    restart.hidden = !next.disabled;
+    title.textContent = cfg.steps[index].short;
+    typeWriter(text, cfg.steps[index].long);
   }
-
-  nextBtn.onclick = ()=>{ if(cur<total){cur++;render();} };
-  prevBtn.onclick = ()=>{ if(cur>1){cur--;render();} };
-  document.addEventListener('keydown',e=>{
-    if(['ArrowRight','d'].includes(e.key)&&cur<total){cur++;render();}
-    if(['ArrowLeft','a'].includes(e.key)&&cur>1){cur--;render();}
-  });
-  render();
+  next.onclick = () => render(current + 1);
+  prev.onclick = () => render(current - 1);
+  restart.onclick = () => render(0);
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.isContentEditable) return;
+    if (['ArrowRight', 'd'].includes(event.key)) render(current + 1);
+    if (['ArrowLeft', 'a'].includes(event.key)) render(current - 1);
+  }, { signal });
+  render(0);
 }

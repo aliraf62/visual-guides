@@ -1,227 +1,103 @@
-/* ───────────────────────────────────────────────────────────
-   Global theme
-   ───────────────────────────────────────────────────────── */
-:root{
-  /* colours */
-  --yellow:#FFD93D;
-  --bg-dark:#1E1E2E;
-  --spine:#FFFFFF33;
-  --step1:#00B4D8;
-  --step2:#2EC4B6;
-  --step3:#90BE6D;
-  --step4:#F9C74F;
-  --step5:#F8961E;
-  --step6:#F3722C;
-  --sidebar-active:#2EC4B6;
-
-  /* fonts */
-  font-family:"Poppins",ui-sans-serif,system-ui,sans-serif;
-  font-size:16px;
+:root {
+  font: 16px/1.5 "Poppins", ui-sans-serif, system-ui, sans-serif;
+  color: #1e1e2e;
+  background: #1e1e2e;
 }
 
-/* ───────────────────────────────────────────────────────────
-   Page shell
-   ───────────────────────────────────────────────────────── */
-body{
-  margin:0;
-  background:var(--bg-dark);
-  min-height:100vh;
-  display:flex;
-  justify-content:center;
-  align-items:center;
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(.625rem, 3vw, 2rem);
 }
 
-#app{
-  position:relative;
-  width:900px;
-  height:700px;
-  background:#fff;
-  border-radius:24px;
-  overflow:hidden;
-  box-shadow:0 25px 40px rgba(0,0,0,.25);
+#app {
+  display: grid;
+  grid-template-columns: minmax(14rem, 30%) minmax(0, 1fr);
+  width: min(100%, 900px);
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  gap: 1.5rem;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 25px 40px rgb(0 0 0 / 25%);
+  overflow-wrap: anywhere;
 }
 
-header{
-  background:var(--yellow);
-  padding:24px;
-  text-align:center;
-  font-size:2rem;
-  font-weight:700;
-  letter-spacing:.5px;
+header {
+  grid-column: 1 / -1;
+  background: #ffd93d;
+  border-radius: 16px;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-weight: 700;
 }
 
-/* ───────────────────────────────────────────────────────────
-   Sidebar 
-   ───────────────────────────────────────────────────────── */
-.sidebar{
-  position:absolute;
-  top:120px;
-  left:20px;
-  width:190px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
+.sidebar { display: grid; gap: .625rem; }
+button {
+  font: inherit;
+  font-weight: 600;
+  font-size: .95rem;
+  border: 0;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: .625rem .875rem;
+  cursor: pointer;
 }
-
-.sidebar-step{
-  background:#ececec;
-  padding:6px 10px;
-  border-radius:8px;
-  font-weight:600;
-  font-size:.9rem;
-  transition:background .25s,color .25s;
+button:focus-visible { outline: 3px solid #1e60b6; outline-offset: 2px; }
+.sidebar-step {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  text-align: left;
+  background: #f1f3f6;
+  color: inherit;
 }
+.sidebar-step:hover { background: #e2f4f3; }
+.sidebar-step[aria-current] { background: #2ec4b6; color: #0b2832; }
+.sidebar-step span { font-size: 1.25rem; }
 
-.sidebar-step.active{
-  background:var(--sidebar-active);
-  color:#fff;
+.panel {
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background: #f7f8fb;
+  border-radius: 16px;
 }
-
-/* ───────────────────────────────────────────────────────────
-   Central spine + emoji boxes
-   ───────────────────────────────────────────────────────── */
-.road{
-  position:absolute;
-  left:calc(50% - 5px + 90px);          /* shifted for sidebar */
-  top:120px;
-  width:10px;
-  height:510px;
-  background:var(--spine);
-  border-radius:5px;
+.panel h2 { margin: 0 0 .75rem; font-size: clamp(1.25rem, 3vw, 1.65rem); }
+#typebox { line-height: 1.75; white-space: pre-wrap; }
+.controls {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
 }
-
-.step{
-  position:absolute;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  width:250px;
-  padding:14px 16px;
-  border-radius:16px;
-  color:#fff;
-  font-weight:600;
-  opacity:0;                 /* invisible except active */
-  transform:scale(.6);
-  transition:all .6s cubic-bezier(.25,.8,.25,1);
+button.nav { color: white; background: #27273c; }
+button.nav:hover:not(:disabled) { background: black; }
+button.nav:disabled { opacity: .45; cursor: default; }
+.progress {
+  flex: 1;
+  min-width: 60px;
+  height: 10px;
+  background: #e3e5ea;
+  border-radius: 5px;
+  overflow: hidden;
 }
+#bar { height: 100%; background: linear-gradient(90deg, #00b4d8, #f3722c); }
+.counter { font-weight: 600; }
 
-.step.active{
-  opacity:1;
-  transform:scale(1);
+@media (prefers-reduced-motion: no-preference) {
+  #bar { transition: width .3s; }
+  .sidebar-step { transition: background .2s; }
 }
-
-.step.showpulse{             /* pulse on current */
-  animation:pulse 2s infinite;
-}
-
-@keyframes pulse{
-  0%,100%{transform:scale(1)}
-  50%  {transform:scale(1.05)}
-}
-
-.step i{
-  font-size:1.4rem;
-}
-
-/* connector arrows */
-.arrow{
-  position:absolute;
-  width:20px;
-  height:20px;
-  border:5px solid var(--spine);
-  border-left:none;
-  border-top:none;
-  transform:rotate(45deg);
-  opacity:0;
-  transition:opacity .4s;
-}
-
-/* ───────────────────────────────────────────────────────────
-   Typewriter panel
-   ───────────────────────────────────────────────────────── */
-.panel{
-  position:absolute;
-  top:110px;
-  right:calc(50% - 440px);   /* wider panel */
-  width:440px;
-  height:480px;
-  background:#fafafa;
-  border-radius:16px;
-  padding:22px 26px;
-  overflow:hidden;
-  box-shadow:0 6px 14px rgba(0,0,0,.15);
-}
-
-.panel h3{
-  margin:0 0 10px 0;
-  font-size:1.2rem;
-}
-
-#typebox{
-  font-size:.98rem;
-  line-height:1.5rem;
-  white-space:pre-wrap;
-}
-
-/* ───────────────────────────────────────────────────────────
-   Controls
-   ───────────────────────────────────────────────────────── */
-.controls{
-  position:absolute;
-  bottom:35px;
-  right:calc(50% - 410px);   /* align under panel */
-  display:flex;
-  gap:14px;
-}
-
-button.nav{
-  background:#333;
-  color:#fff;
-  border:none;
-  border-radius:8px;
-  padding:8px 18px;
-  font-weight:600;
-  cursor:pointer;
-  transition:background .2s;
-}
-
-button.nav:disabled{
-  opacity:.4;
-  cursor:default;
-}
-
-button.nav:hover:not(:disabled){
-  background:#000;
-}
-
-/* ───────────────────────────────────────────────────────────
-   Progress bar & counter
-   ───────────────────────────────────────────────────────── */
-.progress{
-  position:absolute;
-  bottom:30px;
-  left:50%;
-  transform:translateX(-50%);
-  width:340px;
-  height:10px;
-  background:#ddd;
-  border-radius:5px;
-  overflow:hidden;
-}
-
-.progress>div{
-  height:100%;
-  width:0;
-  background:linear-gradient(90deg,#00B4D8,#F3722C);
-  transition:width .4s;
-}
-
-.counter{
-  position:absolute;
-  bottom:50px;
-  left:50%;
-  transform:translateX(-50%);
-  font-weight:700;
-  font-size:1rem;
-  color:#444;
+@media (max-width: 640px) {
+  #app { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .sidebar-step { gap: .375rem; padding: .5rem; font-size: .8rem; }
+  .controls { gap: .5rem; }
+  .progress { flex-basis: 100%; order: -1; }
+  .counter { flex-basis: 100%; }
+  .nav { flex: 1; padding-inline: .5rem; }
 }
